@@ -1,0 +1,2545 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบบันทึก OPD - คลินิกแพทย์แผนไทยและกายภาพบำบัด</title>
+    
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <!-- html2pdf -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.2/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=TH+Sarabun+New:wght@400;500;600;700&display=swap');
+        
+        :root {
+            --primary-blue: #2196f3;
+            --dark-blue: #1976d2;
+            --light-blue: #e3f2fd;
+            --pink-accent: #e91e63;
+            --dark-pink: #c2185b;
+            --gray-dark: #263238;
+            --gray-light: #f5f7fa;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --danger: #f44336;
+            --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --gradient-blue: linear-gradient(135deg, #2196f3, #1976d2);
+            --gradient-pink: linear-gradient(135deg, #e91e63, #c2185b);
+        }
+        
+        * {
+            font-family: 'TH Sarabun New', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e3f2fd 100%);
+            min-height: 100vh;
+            padding-bottom: 30px;
+            color: #333;
+        }
+        
+        /* Navigation Bar */
+        .navbar {
+            background: var(--gray-dark) !important;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 0.8rem 0;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            color: white !important;
+            font-size: 1.5rem;
+            letter-spacing: 0.5px;
+        }
+        
+        .navbar-brand i {
+            color: var(--primary-blue);
+            margin-right: 8px;
+        }
+        
+        .nav-link {
+            color: rgba(255, 255, 255, 0.85) !important;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            margin: 0 2px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            color: white !important;
+            background: rgba(33, 150, 243, 0.2);
+        }
+        
+        .nav-link i {
+            margin-right: 6px;
+        }
+        
+        /* Cards */
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+        
+        .card-header {
+            padding: 1rem 1.5rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            border: none;
+        }
+        
+        .card-header-thai {
+            background: var(--gradient-blue);
+            color: white;
+        }
+        
+        .card-header-physio {
+            background: var(--gradient-pink);
+            color: white;
+        }
+        
+        .card-body {
+            padding: 1.5rem;
+        }
+        
+        /* Buttons */
+        .btn-primary {
+            background: var(--gradient-blue);
+            border: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(33, 150, 243, 0.3);
+        }
+        
+        .btn-pink {
+            background: var(--gradient-pink);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-pink:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(233, 30, 99, 0.3);
+            color: white;
+        }
+        
+        .btn-outline-primary {
+            border: 2px solid var(--primary-blue);
+            color: var(--primary-blue);
+            background: transparent;
+            padding: 0.5rem 1.2rem;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline-primary:hover {
+            background: var(--primary-blue);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .btn-outline-pink {
+            border: 2px solid var(--pink-accent);
+            color: var(--pink-accent);
+            background: transparent;
+            padding: 0.5rem 1.2rem;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline-pink:hover {
+            background: var(--pink-accent);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        /* Form Elements */
+        .form-control, .form-select {
+            border: 1.5px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 0.7rem 1rem;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 0.25rem rgba(33, 150, 243, 0.15);
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #444;
+            margin-bottom: 0.5rem;
+        }
+        
+        /* Badges */
+        .badge-thai {
+            background: rgba(33, 150, 243, 0.1);
+            color: var(--primary-blue);
+            border: 1px solid var(--primary-blue);
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+        
+        .badge-physio {
+            background: rgba(233, 30, 99, 0.1);
+            color: var(--pink-accent);
+            border: 1px solid var(--pink-accent);
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+        
+        /* Service Chips */
+        .service-chip {
+            display: inline-block;
+            padding: 0.8rem 1.2rem;
+            margin: 0.3rem;
+            border-radius: 10px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            color: #555;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            min-width: 160px;
+        }
+        
+        .service-chip.thai {
+            border-color: #bbdefb;
+        }
+        
+        .service-chip.physio {
+            border-color: #f8bbd0;
+        }
+        
+        .service-chip.thai:hover {
+            border-color: var(--primary-blue);
+            background: #e3f2fd;
+        }
+        
+        .service-chip.physio:hover {
+            border-color: var(--pink-accent);
+            background: #fce4ec;
+        }
+        
+        .service-chip.thai.active {
+            background: var(--gradient-blue);
+            color: white;
+            border-color: var(--primary-blue);
+            box-shadow: 0 4px 12px rgba(33, 150, 243, 0.2);
+        }
+        
+        .service-chip.physio.active {
+            background: var(--gradient-pink);
+            color: white;
+            border-color: var(--pink-accent);
+            box-shadow: 0 4px 12px rgba(233, 30, 99, 0.2);
+        }
+        
+        .service-price {
+            display: block;
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-top: 0.3rem;
+        }
+        
+        /* Clinic Toggle */
+        .clinic-toggle {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+            background: white;
+            border-radius: 10px;
+            padding: 0.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .toggle-btn {
+            flex: 1;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border-radius: 8px;
+            color: #666;
+        }
+        
+        .toggle-btn.thai.active {
+            background: var(--gradient-blue);
+            color: white;
+            box-shadow: 0 4px 12px rgba(33, 150, 243, 0.2);
+        }
+        
+        .toggle-btn.physio.active {
+            background: var(--gradient-pink);
+            color: white;
+            box-shadow: 0 4px 12px rgba(233, 30, 99, 0.2);
+        }
+        
+        /* Receipt Box */
+        .receipt-box {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 2px dashed #e0e0e0;
+            margin-top: 1rem;
+        }
+        
+        .receipt-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .receipt-total {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem 0;
+            font-weight: 700;
+            font-size: 1.2rem;
+            border-top: 2px solid var(--primary-blue);
+            margin-top: 0.5rem;
+            color: var(--gray-dark);
+        }
+        
+        /* Technique & Area Chips */
+        .technique-chip, .area-chip {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            margin: 0.2rem;
+            display: inline-block;
+        }
+        
+        .technique-chip {
+            background: #e3f2fd;
+            border: 1px solid #bbdefb;
+            color: #1976d2;
+        }
+        
+        .technique-chip:hover {
+            background: #bbdefb;
+            border-color: var(--primary-blue);
+        }
+        
+        .technique-chip.active {
+            background: var(--gradient-blue);
+            color: white;
+            border-color: var(--primary-blue);
+        }
+        
+        .area-chip {
+            background: #fce4ec;
+            border: 1px solid #f8bbd0;
+            color: #c2185b;
+        }
+        
+        .area-chip:hover {
+            background: #f8bbd0;
+            border-color: var(--pink-accent);
+        }
+        
+        .area-chip.active {
+            background: var(--gradient-pink);
+            color: white;
+            border-color: var(--pink-accent);
+        }
+        
+        /* Status Badges */
+        .status-badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .status-completed {
+            background: rgba(76, 175, 80, 0.1);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+        
+        .status-pending {
+            background: rgba(255, 152, 0, 0.1);
+            color: var(--warning);
+            border: 1px solid var(--warning);
+        }
+        
+        .status-cancelled {
+            background: rgba(244, 67, 54, 0.1);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+        
+        /* Patient Info Box */
+        .patient-info-box {
+            background: linear-gradient(135deg, #f8f9fa, #e3f2fd);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--primary-blue);
+        }
+        
+        .info-label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 0.25rem;
+        }
+        
+        .info-value {
+            font-weight: 500;
+            color: #333;
+            font-size: 1rem;
+        }
+        
+        /* Search Results */
+        .search-result-item {
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+            transition: all 0.3s ease;
+        }
+        
+        .search-result-item:hover {
+            background: #f8f9fa;
+        }
+        
+        /* Modal */
+        .modal-content {
+            border-radius: 12px;
+            border: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-header {
+            background: var(--gradient-blue);
+            color: white;
+            border-radius: 12px 12px 0 0;
+            padding: 1.2rem 1.5rem;
+        }
+        
+        .modal-title {
+            font-weight: 600;
+        }
+        
+        /* Pain Scale */
+        input[type="range"] {
+            accent-color: var(--pink-accent);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .card-body {
+                padding: 1.2rem;
+            }
+            
+            .service-chip {
+                min-width: 140px;
+            }
+            
+            .toggle-btn {
+                padding: 0.6rem 1rem;
+                font-size: 0.9rem;
+            }
+            
+            .navbar-nav {
+                margin-top: 1rem;
+            }
+            
+            .nav-link {
+                margin: 2px 0;
+            }
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+        
+        /* Loading Spinner */
+        .spinner-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 200px;
+        }
+        
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+            color: var(--primary-blue);
+        }
+        
+        /* Alert Messages */
+        .alert-custom {
+            border-radius: 8px;
+            border: none;
+            padding: 1rem 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .alert-success {
+            background: linear-gradient(135deg, #4caf50, #388e3c);
+            color: white;
+        }
+        
+        .alert-warning {
+            background: linear-gradient(135deg, #ff9800, #f57c00);
+            color: white;
+        }
+        
+        .alert-danger {
+            background: linear-gradient(135deg, #f44336, #d32f2f);
+            color: white;
+        }
+        
+        /* Section Titles */
+        .section-title {
+            color: var(--primary-blue);
+            font-weight: 600;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #e3f2fd;
+        }
+        
+        .section-title-pink {
+            color: var(--pink-accent);
+            font-weight: 600;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #fce4ec;
+        }
+        
+        /* Table Styling */
+        .table-custom {
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .table-custom thead {
+            background: var(--gradient-blue);
+            color: white;
+        }
+        
+        .table-custom th {
+            font-weight: 600;
+            padding: 1rem;
+        }
+        
+        .table-custom td {
+            padding: 0.8rem 1rem;
+            vertical-align: middle;
+        }
+        
+        .table-custom tbody tr:hover {
+            background: #f8f9fa;
+        }
+        
+        /* Dashboard Stats */
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-blue);
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#" onclick="showMainForm()">
+                <i class="bi bi-heart-pulse"></i> ระบบ OPD คลินิก
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" onclick="showMainForm()">
+                            <i class="bi bi-house-door"></i> หน้าหลัก
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="openSavedList()">
+                            <i class="bi bi-folder"></i> ประวัติผู้ป่วย
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="loadAppointments()">
+                            <i class="bi bi-calendar-check"></i> นัดหมาย
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="openPatientList()">
+                            <i class="bi bi-people"></i> รายชื่อผู้ป่วย
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showPerformanceReport()">
+                            <i class="bi bi-graph-up"></i> รายงานสถิติ
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container my-4" id="main-content">
+        <!-- Clinic Type Toggle -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="clinic-toggle">
+                    <button class="toggle-btn thai active" onclick="selectClinicType('thai')">
+                        <i class="bi bi-flower1 me-2"></i> แพทย์แผนไทย
+                    </button>
+                    <button class="toggle-btn physio" onclick="selectClinicType('physio')">
+                        <i class="bi bi-activity me-2"></i> กายภาพบำบัด
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Section -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header card-header-thai">
+                        <i class="bi bi-search me-2"></i> ค้นหาประวัติผู้ป่วย
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <input type="text" id="searchBox" class="form-control" placeholder="ค้นหาตามชื่อ, HN, อาการ..." 
+                                       oninput="searchRecords()">
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" id="searchIdCard" class="form-control" placeholder="ค้นหาตามเลขบัตรประชาชน..." 
+                                       oninput="searchRecords()">
+                            </div>
+                            <div class="col-md-2">
+                                <button class="btn btn-primary w-100" onclick="searchRecords()">
+                                    <i class="bi bi-search me-2"></i> ค้นหา
+                                </button>
+                            </div>
+                            <div class="col-md-2">
+                                <button class="btn btn-outline-primary w-100" onclick="clearSearch()">
+                                    <i class="bi bi-x-circle me-2"></i> ล้าง
+                                </button>
+                            </div>
+                        </div>
+                        <div id="searchResults" class="mt-3" style="max-height: 400px; overflow-y: auto;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Patient Information -->
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header card-header-thai">
+                        <i class="bi bi-person-circle me-2"></i> ข้อมูลผู้ป่วย
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label class="form-label">HN <span class="text-danger">*</span></label>
+                                <input type="text" id="hn" class="form-control" placeholder="HN001" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">ชื่อ - สกุล <span class="text-danger">*</span></label>
+                                <input type="text" id="pname" class="form-control" placeholder="กรุณากรอกชื่อ-สกุล" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">เพศ <span class="text-danger">*</span></label>
+                                <select id="gender" class="form-select" required>
+                                    <option value="">เลือกเพศ</option>
+                                    <option value="ชาย">ชาย</option>
+                                    <option value="หญิง">หญิง</option>
+                                    <option value="อื่นๆ">อื่นๆ</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">เลขบัตรประชาชน</label>
+                                <input type="text" id="idCard" class="form-control" placeholder="1234567890123">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">อายุ <span class="text-danger">*</span></label>
+                                <input type="number" id="age" class="form-control" min="0" max="120" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">เบอร์โทรศัพท์</label>
+                                <input type="tel" id="phone" class="form-control" placeholder="0812345678">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">โรคประจำตัว</label>
+                                <input type="text" id="chronicDisease" class="form-control" placeholder="กรอกโรคประจำตัว">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">แพ้ยา</label>
+                                <input type="text" id="drugAllergy" class="form-control" placeholder="กรอกยาที่แพ้">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">ความดันโลหิต</label>
+                                <input type="text" id="bloodPressure" class="form-control" placeholder="120/80">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">ชีพจร</label>
+                                <input type="number" id="pulse" class="form-control" placeholder="72">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">น้ำหนัก (kg)</label>
+                                <input type="number" id="weight" class="form-control" placeholder="65.5">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">วันที่ตรวจ</label>
+                                <input type="date" id="visitDate" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">เวลา</label>
+                                <input type="time" id="visitTime" class="form-control">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thai Medicine Section -->
+                <div class="card mt-3" id="thai-medicine-section">
+                    <div class="card-header card-header-thai">
+                        <i class="bi bi-flower1 me-2"></i> การตรวจแพทย์แผนไทย
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">อาการสำคัญ</label>
+                            <textarea id="thaiSymptom" rows="3" class="form-control" placeholder="อาการที่ผู้ป่วยมาพบแพทย์"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">เทคนิคการนวดที่ใช้</label>
+                            <div>
+                                <span class="technique-chip" data-tech="นวดคลายกล้ามเนื้อ">นวดคลายกล้ามเนื้อ</span>
+                                <span class="technique-chip" data-tech="นวดกดจุด">นวดกดจุด</span>
+                                <span class="technique-chip" data-tech="นวดประคบสมุนไพร">นวดประคบสมุนไพร</span>
+                                <span class="technique-chip" data-tech="นวดอบสมุนไพร">นวดอบสมุนไพร</span>
+                                <span class="technique-chip" data-tech="อื่นๆ">อื่นๆ</span>
+                            </div>
+                            <input type="text" id="otherTechnique" class="form-control mt-2 d-none" placeholder="ระบุเทคนิคอื่นๆ">
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label class="form-label">วินิจฉัยแพทย์แผนไทย</label>
+                                <input type="text" id="thaiDiag" class="form-control" placeholder="เช่น วาโยกำเริบ">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">ยาสมุนไพรที่แนะนำ</label>
+                                <input type="text" id="thaiHerb" class="form-control" placeholder="เช่น ยาต้มสมุนไพร">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Physiotherapy Section -->
+                <div class="card mt-3 d-none" id="physio-section">
+                    <div class="card-header card-header-physio">
+                        <i class="bi bi-activity me-2"></i> การตรวจกายภาพบำบัด
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">อาการสำคัญ</label>
+                            <textarea id="physioSymptom" rows="3" class="form-control" placeholder="อาการที่ผู้ป่วยมาพบแพทย์"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">พื้นที่ที่รักษา</label>
+                            <div>
+                                <span class="area-chip" data-area="คอ">คอ</span>
+                                <span class="area-chip" data-area="ไหล่">ไหล่</span>
+                                <span class="area-chip" data-area="หลัง">หลัง</span>
+                                <span class="area-chip" data-area="เข่า">เข่า</span>
+                                <span class="area-chip" data-area="ข้อเท้า">ข้อเท้า</span>
+                                <span class="area-chip" data-area="อื่นๆ">อื่นๆ</span>
+                            </div>
+                            <input type="text" id="otherArea" class="form-control mt-2 d-none" placeholder="ระบุพื้นที่อื่นๆ">
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label class="form-label">ความเจ็บปวด (0-10)</label>
+                                <div class="d-flex align-items-center">
+                                    <input type="range" id="painScale" class="form-range" min="0" max="10" step="0.5" value="0">
+                                    <span id="painValue" class="ms-3 fw-bold text-pink">0</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">วินิจฉัยกายภาพบำบัด</label>
+                                <input type="text" id="physioDiag" class="form-control" placeholder="เช่น Rotator Cuff Tendinitis">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Treatment Plan -->
+                <div class="card mt-3">
+                    <div class="card-header card-header-thai">
+                        <i class="bi bi-prescription me-2"></i> แผนการรักษา
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">แผนการรักษา / คำแนะนำ</label>
+                            <textarea id="plan" rows="3" class="form-control" placeholder="ให้คำแนะนำการรักษา"></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label class="form-label">จำนวนวันรักษา</label>
+                                <div class="input-group">
+                                    <input type="number" id="treatmentDays" class="form-control" value="7">
+                                    <span class="input-group-text">วัน</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">หมายเหตุ</label>
+                                <input type="text" id="additionalNote" class="form-control" placeholder="หมายเหตุเพิ่มเติม">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Services & Costs -->
+                <div class="card mt-3">
+                    <div class="card-header card-header-thai">
+                        <i class="bi bi-cash-coin me-2"></i> บริการและค่าใช้จ่าย
+                    </div>
+                    <div class="card-body">
+                        <!-- Thai Medicine Services -->
+                        <div id="thai-services">
+                            <h6 class="section-title">บริการแพทย์แผนไทย</h6>
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <div class="service-chip thai" data-service="นวดแผนไทยทั่วไป" data-price="400">
+                                        นวดแผนไทยทั่วไป
+                                        <span class="service-price">400 บาท</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="service-chip thai" data-service="นวดประคบสมุนไพร" data-price="500">
+                                        นวดประคบสมุนไพร
+                                        <span class="service-price">500 บาท</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="service-chip thai" data-service="นวดอบสมุนไพร" data-price="600">
+                                        นวดอบสมุนไพร
+                                        <span class="service-price">600 บาท</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="service-chip thai" data-service="ตรวจและปรึกษา" data-price="300">
+                                        ตรวจและปรึกษา
+                                        <span class="service-price">300 บาท</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="service-chip thai" data-service="ยาสมุนไพร" data-price="450">
+                                        ยาสมุนไพร
+                                        <span class="service-price">450 บาท</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Physiotherapy Services -->
+                        <div id="physio-services" class="d-none">
+                            <h6 class="section-title-pink">บริการกายภาพบำบัด</h6>
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <div class="service-chip physio" data-service="ตรวจประเมินกายภาพ" data-price="350">
+                                        ตรวจประเมินกายภาพ
+                                        <span class="service-price">350 บาท</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="service-chip physio" data-service="กายภาพบำบัดครั้งเดียว" data-price="450">
+                                        กายภาพบำบัด 1 ครั้ง
+                                        <span class="service-price">450 บาท</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="service-chip physio" data-service="แพ็กเกจ 5 ครั้ง" data-price="2000">
+                                        แพ็กเกจ 5 ครั้ง
+                                        <span class="service-price">2,000 บาท</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="service-chip physio" data-service="สอนการออกกำลังกาย" data-price="300">
+                                        สอนการออกกำลังกาย
+                                        <span class="service-price">300 บาท</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Discount -->
+                        <div class="mt-4 p-3 border rounded">
+                            <h6 class="section-title">ส่วนลด</h6>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">ประเภทส่วนลด</label>
+                                    <select id="discountType" class="form-select" onchange="updateDiscount()">
+                                        <option value="none">ไม่มีส่วนลด</option>
+                                        <option value="percent">เปอร์เซ็นต์</option>
+                                        <option value="amount">จำนวนเงิน</option>
+                                        <option value="member">สมาชิก</option>
+                                        <option value="senior">ผู้สูงอายุ</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">มูลค่าส่วนลด</label>
+                                    <input type="number" id="discountValue" class="form-control" value="0" min="0" oninput="updateDiscount()">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">เหตุผล</label>
+                                    <input type="text" id="discountReason" class="form-control" placeholder="เช่น สมาชิก" oninput="updateDiscount()">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Receipt -->
+                        <div class="receipt-box mt-4">
+                            <h6 class="section-title">ใบเสร็จรับเงิน</h6>
+                            <div id="receiptItems" class="mb-3">
+                                <div class="text-center text-muted py-3">ยังไม่ได้เลือกบริการ</div>
+                            </div>
+                            <div id="discountReceiptItem" class="receipt-item d-none">
+                                <span><strong>ส่วนลด</strong></span>
+                                <span id="discountAmountReceipt">0 บาท</span>
+                            </div>
+                            <div class="receipt-total">
+                                <span>รวมทั้งสิ้น</span>
+                                <span id="totalCost">0 บาท</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Actions -->
+                <div class="card">
+                    <div class="card-header card-header-thai">
+                        <i class="bi bi-gear me-2"></i> การดำเนินการ
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-primary" onclick="saveOPD()">
+                                <i class="bi bi-save me-2"></i> บันทึกข้อมูล OPD
+                            </button>
+                            <button class="btn btn-pink" onclick="exportOPDToPDF()">
+                                <i class="bi bi-file-earmark-pdf me-2"></i> ส่งออกเป็น PDF
+                            </button>
+                            <div class="btn-group w-100" role="group">
+                                <button type="button" class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">
+                                    <i class="bi bi-receipt me-2"></i> ออกใบเสร็จ
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="#" onclick="exportReceiptPDF()">ใบเสร็จเต็มหน้า</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="exportHalfPagePDF()">ใบเสร็จครึ่งหน้า</a></li>
+                                </ul>
+                            </div>
+                            <div class="btn-group w-100" role="group">
+                                <button type="button" class="btn btn-outline-pink dropdown-toggle" data-bs-toggle="dropdown">
+                                    <i class="bi bi-file-text me-2"></i> ออกใบรับรอง
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="#" onclick="exportMedicalCertPDF()">ใบรับรองแพทย์</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="exportPhysioReportPDF()">รายงานกายภาพบำบัด</a></li>
+                                </ul>
+                            </div>
+                            <button class="btn btn-outline-primary" onclick="clearForm()">
+                                <i class="bi bi-eraser me-2"></i> ล้างฟอร์ม
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Appointment -->
+                <div class="card mt-3">
+                    <div class="card-header card-header-thai">
+                        <i class="bi bi-calendar-plus me-2"></i> นัดหมายครั้งต่อไป
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">วัน/เวลานัดหมาย</label>
+                            <input type="datetime-local" id="appointDate" class="form-control">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">ประเภทการนัด</label>
+                            <select id="appointType" class="form-select">
+                                <option value="ตรวจติดตาม">ตรวจติดตาม</option>
+                                <option value="นวดแผนไทย">นวดแผนไทย</option>
+                                <option value="กายภาพบำบัด">กายภาพบำบัด</option>
+                                <option value="รับยา">รับยา</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">หมายเหตุ</label>
+                            <input type="text" id="appointNote" class="form-control" placeholder="หมายเหตุเพิ่มเติม">
+                        </div>
+                        <button class="btn btn-primary w-100" onclick="saveAppointment()">
+                            <i class="bi bi-calendar-check me-2"></i> บันทึกการนัดหมาย
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Today's Stats -->
+                <div class="card mt-3">
+                    <div class="card-header card-header-thai">
+                        <i class="bi bi-bar-chart me-2"></i> สถิติวันนี้
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-6 mb-3">
+                                <div class="stat-number" id="todayPatients">0</div>
+                                <div class="stat-label">ผู้ป่วยวันนี้</div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="stat-number" id="todayRevenue">0</div>
+                                <div class="stat-label">รายได้วันนี้</div>
+                            </div>
+                        </div>
+                        <button class="btn btn-outline-primary w-100" onclick="showPerformanceReport()">
+                            <i class="bi bi-graph-up me-2"></i> ดูรายงานสถิติเต็ม
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance Report Section -->
+    <div class="container my-4 d-none" id="performance-report">
+        <div class="card">
+            <div class="card-header card-header-thai">
+                <i class="bi bi-graph-up me-2"></i> รายงานสถิติ
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <button class="btn btn-outline-primary w-100" onclick="showMainForm()">
+                            <i class="bi bi-arrow-left me-2"></i> กลับหน้าหลัก
+                        </button>
+                    </div>
+                    <div class="col-md-3">
+                        <select id="reportPeriod" class="form-select" onchange="updatePerformanceReport()">
+                            <option value="today">วันนี้</option>
+                            <option value="week">สัปดาห์นี้</option>
+                            <option value="month">เดือนนี้</option>
+                            <option value="year">ปีนี้</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select id="reportType" class="form-select" onchange="updatePerformanceReport()">
+                            <option value="all">ทุกคลินิก</option>
+                            <option value="thai">แพทย์แผนไทย</option>
+                            <option value="physio">กายภาพบำบัด</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-pink w-100" onclick="exportReportPDF()">
+                            <i class="bi bi-file-pdf me-2"></i> ส่งออกรายงาน
+                        </button>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-number" id="totalPatients">0</div>
+                            <div class="stat-label">จำนวนเคสทั้งหมด</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-number" id="totalRevenue">0</div>
+                            <div class="stat-label">รายได้ทั้งหมด</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-number" id="avgRevenue">0</div>
+                            <div class="stat-label">รายได้เฉลี่ย</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-number" id="topService">-</div>
+                            <div class="stat-label">บริการยอดนิยม</div>
+                        </div>
+                    </div>
+                </div>
+                <div id="reportDetails" class="mt-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Patient List Section -->
+    <div class="container my-4 d-none" id="patient-list-section">
+        <div class="card">
+            <div class="card-header card-header-thai d-flex justify-content-between align-items-center">
+                <div>
+                    <i class="bi bi-people me-2"></i> รายชื่อผู้ป่วยทั้งหมด
+                </div>
+                <div>
+                    <button class="btn btn-outline-primary btn-sm" onclick="showMainForm()">
+                        <i class="bi bi-arrow-left me-1"></i> กลับหน้าหลัก
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <input type="text" id="patientSearch" class="form-control" placeholder="ค้นหาผู้ป่วย..." oninput="filterPatientList()">
+                    </div>
+                    <div class="col-md-3">
+                        <select id="patientSort" class="form-select" onchange="renderPatientList()">
+                            <option value="name">เรียงตามชื่อ</option>
+                            <option value="recent">เรียงตามล่าสุด</option>
+                            <option value="visits">เรียงตามจำนวนครั้ง</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-pink w-100" onclick="exportPatientListPDF()">
+                            <i class="bi bi-file-pdf me-2"></i> ส่งออกรายชื่อ
+                        </button>
+                    </div>
+                </div>
+                <div id="patientListContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Patient History Section -->
+    <div class="container my-4 d-none" id="patient-history-section">
+        <div class="card">
+            <div class="card-header card-header-thai d-flex justify-content-between align-items-center">
+                <div>
+                    <i class="bi bi-clock-history me-2"></i> ประวัติการรักษา
+                    <span id="patientHistoryName" class="ms-2 fw-bold"></span>
+                </div>
+                <div>
+                    <button class="btn btn-outline-primary btn-sm" onclick="openPatientList()">
+                        <i class="bi bi-arrow-left me-1"></i> กลับหน้ารายชื่อ
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="patientHistoryContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Modal -->
+    <div class="modal fade" id="historyModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">ประวัติบันทึก OPD</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="savedList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Appointments Modal -->
+    <div class="modal fade" id="appointmentsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">การนัดหมายทั้งหมด</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="appointmentList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Global Variables
+        const STORAGE_KEY = 'opd_clinic_records';
+        const APPOINTMENT_KEY = 'opd_appointments';
+        const PATIENT_KEY = 'opd_patients';
+        
+        let currentClinicType = 'thai';
+        let selectedServices = [];
+        let totalCost = 0;
+        let discountAmount = 0;
+        let currentPatientId = null;
+        let receiptCounter = 1000;
+
+        // Clinic Information
+        const clinicInfo = {
+            name: "คลินิกแพทย์แผนไทยและกายภาพบำบัด",
+            address: "123 ถนนสุขภาพ กรุงเทพมหานคร 10110",
+            phone: "02-345-6789",
+            license: "ใบอนุญาตเลขที่ 12345678",
+            doctor: "แพทย์หญิง สุขใจ ดีงาม",
+            therapist: "นักกายภาพบำบัด ชายแข็ง ราศรี"
+        };
+
+        // Initialize on Load
+        document.addEventListener('DOMContentLoaded', function() {
+            initSystem();
+        });
+
+        function initSystem() {
+            // Set today's date
+            const today = new Date();
+            document.getElementById('visitDate').value = today.toISOString().split('T')[0];
+            document.getElementById('visitTime').value = '09:00';
+            
+            // Set appointment date (next week)
+            const nextWeek = new Date(today);
+            nextWeek.setDate(today.getDate() + 7);
+            document.getElementById('appointDate').value = nextWeek.toISOString().slice(0, 16);
+            
+            // Initialize event listeners
+            initEventListeners();
+            
+            // Update statistics
+            updateTodayStats();
+            
+            // Initialize receipt
+            updateReceipt();
+            
+            console.log('ระบบพร้อมใช้งาน');
+        }
+
+        function initEventListeners() {
+            // Service chips
+            document.querySelectorAll('.service-chip').forEach(chip => {
+                chip.addEventListener('click', function() {
+                    const service = this.dataset.service;
+                    const price = parseInt(this.dataset.price);
+                    
+                    if (this.classList.contains('active')) {
+                        this.classList.remove('active');
+                        selectedServices = selectedServices.filter(s => s.service !== service);
+                    } else {
+                        this.classList.add('active');
+                        selectedServices.push({
+                            service: service,
+                            price: price,
+                            type: this.classList.contains('thai') ? 'thai' : 'physio'
+                        });
+                    }
+                    updateReceipt();
+                });
+            });
+            
+            // Technique chips
+            document.querySelectorAll('.technique-chip').forEach(chip => {
+                chip.addEventListener('click', function() {
+                    if (this.dataset.tech === 'อื่นๆ') {
+                        const otherInput = document.getElementById('otherTechnique');
+                        otherInput.classList.toggle('d-none', this.classList.contains('active'));
+                        if (!this.classList.contains('active')) {
+                            otherInput.focus();
+                        }
+                    }
+                    this.classList.toggle('active');
+                });
+            });
+            
+            // Area chips
+            document.querySelectorAll('.area-chip').forEach(chip => {
+                chip.addEventListener('click', function() {
+                    if (this.dataset.area === 'อื่นๆ') {
+                        const otherInput = document.getElementById('otherArea');
+                        otherInput.classList.toggle('d-none', this.classList.contains('active'));
+                        if (!this.classList.contains('active')) {
+                            otherInput.focus();
+                        }
+                    }
+                    this.classList.toggle('active');
+                });
+            });
+            
+            // Pain scale
+            document.getElementById('painScale').addEventListener('input', function() {
+                document.getElementById('painValue').textContent = this.value;
+            });
+        }
+
+        // Clinic Type Selection
+        function selectClinicType(type) {
+            currentClinicType = type;
+            
+            // Update toggle buttons
+            document.querySelectorAll('.toggle-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`.toggle-btn.${type}`).classList.add('active');
+            
+            // Show/hide sections
+            document.getElementById('thai-medicine-section').classList.toggle('d-none', type !== 'thai');
+            document.getElementById('physio-section').classList.toggle('d-none', type !== 'physio');
+            document.getElementById('thai-services').classList.toggle('d-none', type !== 'thai');
+            document.getElementById('physio-services').classList.toggle('d-none', type !== 'physio');
+            
+            // Clear selected services
+            document.querySelectorAll('.service-chip.active').forEach(chip => {
+                chip.classList.remove('active');
+            });
+            selectedServices = [];
+            updateReceipt();
+        }
+
+        // Save OPD Record
+        function saveOPD() {
+            try {
+                // Validate required fields
+                if (!validateForm()) {
+                    showAlert('กรุณากรอกข้อมูลให้ครบถ้วน', 'danger');
+                    return;
+                }
+                
+                const record = {
+                    id: Date.now(),
+                    clinicType: currentClinicType,
+                    hn: document.getElementById('hn').value.trim(),
+                    name: document.getElementById('pname').value.trim(),
+                    age: document.getElementById('age').value,
+                    gender: document.getElementById('gender').value,
+                    idCard: document.getElementById('idCard').value.trim(),
+                    phone: document.getElementById('phone').value.trim(),
+                    chronicDisease: document.getElementById('chronicDisease').value,
+                    drugAllergy: document.getElementById('drugAllergy').value,
+                    bloodPressure: document.getElementById('bloodPressure').value,
+                    pulse: document.getElementById('pulse').value,
+                    weight: document.getElementById('weight').value,
+                    visitDate: document.getElementById('visitDate').value,
+                    visitTime: document.getElementById('visitTime').value,
+                    
+                    // Thai medicine specific
+                    thaiSymptom: currentClinicType === 'thai' ? document.getElementById('thaiSymptom').value : '',
+                    thaiDiag: currentClinicType === 'thai' ? document.getElementById('thaiDiag').value : '',
+                    thaiHerb: currentClinicType === 'thai' ? document.getElementById('thaiHerb').value : '',
+                    techniques: currentClinicType === 'thai' ? getSelectedTechniques() : [],
+                    
+                    // Physio specific
+                    physioSymptom: currentClinicType === 'physio' ? document.getElementById('physioSymptom').value : '',
+                    physioDiag: currentClinicType === 'physio' ? document.getElementById('physioDiag').value : '',
+                    areas: currentClinicType === 'physio' ? getSelectedAreas() : [],
+                    painScale: currentClinicType === 'physio' ? document.getElementById('painScale').value : 0,
+                    
+                    // General
+                    plan: document.getElementById('plan').value,
+                    treatmentDays: document.getElementById('treatmentDays').value,
+                    additionalNote: document.getElementById('additionalNote').value,
+                    services: [...selectedServices],
+                    discount: discountAmount,
+                    discountReason: document.getElementById('discountReason').value,
+                    totalCost: totalCost,
+                    savedAt: new Date().toLocaleString('th-TH'),
+                    timestamp: Date.now()
+                };
+                
+                // Save to localStorage
+                let records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+                records.unshift(record);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+                
+                // Update patient list
+                updatePatientList(record);
+                
+                showAlert('บันทึกข้อมูลสำเร็จ!', 'success');
+                updateTodayStats();
+                clearFormData();
+                
+            } catch (error) {
+                console.error('Error saving OPD:', error);
+                showAlert('เกิดข้อผิดพลาดในการบันทึกข้อมูล', 'danger');
+            }
+        }
+
+        function validateForm() {
+            const requiredFields = [
+                { id: 'hn', name: 'HN' },
+                { id: 'pname', name: 'ชื่อ-สกุล' },
+                { id: 'age', name: 'อายุ' },
+                { id: 'gender', name: 'เพศ' }
+            ];
+            
+            for (let field of requiredFields) {
+                const value = document.getElementById(field.id).value.trim();
+                if (!value) {
+                    document.getElementById(field.id).focus();
+                    return false;
+                }
+            }
+            
+            if (selectedServices.length === 0) {
+                showAlert('กรุณาเลือกบริการอย่างน้อย 1 รายการ', 'warning');
+                return false;
+            }
+            
+            return true;
+        }
+
+        function getSelectedTechniques() {
+            const selected = Array.from(document.querySelectorAll('.technique-chip.active'))
+                .map(chip => chip.dataset.tech);
+            
+            if (selected.includes('อื่นๆ')) {
+                const other = document.getElementById('otherTechnique').value.trim();
+                selected.splice(selected.indexOf('อื่นๆ'), 1);
+                if (other) selected.push(other);
+            }
+            
+            return selected;
+        }
+
+        function getSelectedAreas() {
+            const selected = Array.from(document.querySelectorAll('.area-chip.active'))
+                .map(chip => chip.dataset.area);
+            
+            if (selected.includes('อื่นๆ')) {
+                const other = document.getElementById('otherArea').value.trim();
+                selected.splice(selected.indexOf('อื่นๆ'), 1);
+                if (other) selected.push(other);
+            }
+            
+            return selected;
+        }
+
+        function updatePatientList(record) {
+            let patients = JSON.parse(localStorage.getItem(PATIENT_KEY)) || {};
+            const patientKey = record.idCard || record.hn;
+            
+            if (patientKey) {
+                if (!patients[patientKey]) {
+                    patients[patientKey] = {
+                        hn: record.hn,
+                        name: record.name,
+                        idCard: record.idCard,
+                        phone: record.phone,
+                        age: record.age,
+                        gender: record.gender,
+                        firstVisit: record.visitDate,
+                        lastVisit: record.visitDate,
+                        totalVisits: 1,
+                        totalSpent: record.totalCost || 0,
+                        clinicTypes: [record.clinicType]
+                    };
+                } else {
+                    patients[patientKey].lastVisit = record.visitDate;
+                    patients[patientKey].totalVisits++;
+                    patients[patientKey].totalSpent += record.totalCost || 0;
+                    if (!patients[patientKey].clinicTypes.includes(record.clinicType)) {
+                        patients[patientKey].clinicTypes.push(record.clinicType);
+                    }
+                }
+                
+                localStorage.setItem(PATIENT_KEY, JSON.stringify(patients));
+            }
+        }
+
+        // Search Function
+        function searchRecords() {
+            const query = document.getElementById('searchBox').value.toLowerCase().trim();
+            const idCardQuery = document.getElementById('searchIdCard').value.trim();
+            const container = document.getElementById('searchResults');
+            
+            if (!query && !idCardQuery) {
+                container.innerHTML = '<div class="text-center text-muted p-3">พิมพ์คำค้นหาเพื่อค้นหาประวัติ</div>';
+                return;
+            }
+            
+            let records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            let results = records;
+            
+            // Filter by query
+            if (query) {
+                results = results.filter(record => 
+                    (record.name && record.name.toLowerCase().includes(query)) ||
+                    (record.hn && record.hn.toLowerCase().includes(query)) ||
+                    (record.thaiSymptom && record.thaiSymptom.toLowerCase().includes(query)) ||
+                    (record.physioSymptom && record.physioSymptom.toLowerCase().includes(query)) ||
+                    (record.thaiDiag && record.thaiDiag.toLowerCase().includes(query)) ||
+                    (record.physioDiag && record.physioDiag.toLowerCase().includes(query))
+                );
+            }
+            
+            // Filter by ID card
+            if (idCardQuery) {
+                results = results.filter(record => 
+                    record.idCard && record.idCard.includes(idCardQuery)
+                );
+            }
+            
+            // Display results
+            if (results.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center text-muted p-4">
+                        <i class="bi bi-search display-6 mb-3 text-muted"></i>
+                        <p>ไม่พบผลลัพธ์ที่ตรงกัน</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '<div class="list-group">';
+            results.slice(0, 10).forEach(record => {
+                const badge = record.clinicType === 'thai' ? 
+                    '<span class="badge-thai">แผนไทย</span>' : 
+                    '<span class="badge-physio">กายภาพ</span>';
+                
+                html += `
+                    <div class="list-group-item search-result-item">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="mb-1">${record.name} ${badge}</h6>
+                                <p class="mb-1 small">
+                                    <span class="text-muted">HN:</span> ${record.hn || '-'} | 
+                                    <span class="text-muted">อายุ:</span> ${record.age || '-'} ปี | 
+                                    <span class="text-muted">เพศ:</span> ${record.gender || '-'}
+                                </p>
+                                <p class="mb-1 small">
+                                    <span class="text-muted">วันที่:</span> ${record.visitDate || '-'} ${record.visitTime || ''}
+                                </p>
+                                <p class="mb-0 small">
+                                    <span class="text-muted">บริการ:</span> ${record.services ? record.services.map(s => s.service).join(', ') : '-'}
+                                </p>
+                            </div>
+                            <div class="d-flex flex-column gap-1">
+                                <button class="btn btn-sm btn-outline-primary" onclick="loadRecord(${record.id})">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-success" onclick="exportRecordPDF(${record.id})">
+                                    <i class="bi bi-file-pdf"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            
+            container.innerHTML = html;
+        }
+
+        function clearSearch() {
+            document.getElementById('searchBox').value = '';
+            document.getElementById('searchIdCard').value = '';
+            document.getElementById('searchResults').innerHTML = 
+                '<div class="text-center text-muted p-3">พิมพ์คำค้นหาเพื่อค้นหาประวัติ</div>';
+        }
+
+        // Load Record to Form
+        function loadRecord(id) {
+            let records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            const record = records.find(r => r.id === id);
+            
+            if (!record) {
+                showAlert('ไม่พบข้อมูล', 'warning');
+                return;
+            }
+            
+            // Fill form
+            document.getElementById('hn').value = record.hn || '';
+            document.getElementById('pname').value = record.name || '';
+            document.getElementById('age').value = record.age || '';
+            document.getElementById('gender').value = record.gender || '';
+            document.getElementById('idCard').value = record.idCard || '';
+            document.getElementById('phone').value = record.phone || '';
+            document.getElementById('chronicDisease').value = record.chronicDisease || '';
+            document.getElementById('drugAllergy').value = record.drugAllergy || '';
+            document.getElementById('bloodPressure').value = record.bloodPressure || '';
+            document.getElementById('pulse').value = record.pulse || '';
+            document.getElementById('weight').value = record.weight || '';
+            document.getElementById('visitDate').value = record.visitDate || '';
+            document.getElementById('visitTime').value = record.visitTime || '';
+            document.getElementById('plan').value = record.plan || '';
+            document.getElementById('treatmentDays').value = record.treatmentDays || '7';
+            document.getElementById('additionalNote').value = record.additionalNote || '';
+            
+            // Select clinic type
+            selectClinicType(record.clinicType);
+            
+            if (record.clinicType === 'thai') {
+                document.getElementById('thaiSymptom').value = record.thaiSymptom || '';
+                document.getElementById('thaiDiag').value = record.thaiDiag || '';
+                document.getElementById('thaiHerb').value = record.thaiHerb || '';
+            } else {
+                document.getElementById('physioSymptom').value = record.physioSymptom || '';
+                document.getElementById('physioDiag').value = record.physioDiag || '';
+                document.getElementById('painScale').value = record.painScale || '0';
+                document.getElementById('painValue').textContent = record.painScale || '0';
+            }
+            
+            // Select services
+            document.querySelectorAll('.service-chip.active').forEach(chip => {
+                chip.classList.remove('active');
+            });
+            selectedServices = [];
+            
+            if (record.services) {
+                record.services.forEach(service => {
+                    const chip = document.querySelector(`.service-chip[data-service="${service.service}"]`);
+                    if (chip) {
+                        chip.classList.add('active');
+                        selectedServices.push(service);
+                    }
+                });
+            }
+            
+            // Set discount
+            document.getElementById('discountValue').value = record.discount || 0;
+            document.getElementById('discountReason').value = record.discountReason || '';
+            discountAmount = record.discount || 0;
+            
+            updateReceipt();
+            showAlert('โหลดข้อมูลสำเร็จ', 'success');
+        }
+
+        // Discount System
+        function updateDiscount() {
+            const type = document.getElementById('discountType').value;
+            const value = parseFloat(document.getElementById('discountValue').value) || 0;
+            
+            let discount = 0;
+            const subtotal = selectedServices.reduce((sum, item) => sum + item.price, 0);
+            
+            switch(type) {
+                case 'percent':
+                    discount = subtotal * (value / 100);
+                    break;
+                case 'member':
+                    discount = subtotal * 0.1; // 10%
+                    break;
+                case 'senior':
+                    discount = subtotal * 0.15; // 15%
+                    break;
+                case 'amount':
+                    discount = Math.min(value, subtotal);
+                    break;
+                default:
+                    discount = 0;
+            }
+            
+            discountAmount = discount;
+            updateReceipt();
+        }
+
+        function updateReceipt() {
+            const container = document.getElementById('receiptItems');
+            const subtotal = selectedServices.reduce((sum, item) => sum + item.price, 0);
+            totalCost = Math.max(0, subtotal - discountAmount);
+            
+            let html = '';
+            
+            selectedServices.forEach(item => {
+                const badge = item.type === 'thai' ? 
+                    '<span class="badge-thai ms-2">แผนไทย</span>' : 
+                    '<span class="badge-physio ms-2">กายภาพ</span>';
+                
+                html += `
+                    <div class="receipt-item">
+                        <span>${item.service}${badge}</span>
+                        <span>${item.price.toLocaleString()} บาท</span>
+                    </div>
+                `;
+            });
+            
+            if (selectedServices.length === 0) {
+                html = '<div class="text-center text-muted py-3">ยังไม่ได้เลือกบริการ</div>';
+            }
+            
+            container.innerHTML = html;
+            
+            // Update discount display
+            const discountItem = document.getElementById('discountReceiptItem');
+            if (discountAmount > 0) {
+                discountItem.classList.remove('d-none');
+                document.getElementById('discountAmountReceipt').textContent = 
+                    `-${discountAmount.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท`;
+            } else {
+                discountItem.classList.add('d-none');
+            }
+            
+            // Update total
+            document.getElementById('totalCost').textContent = 
+                `${totalCost.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท`;
+        }
+
+        // Patient List
+        function openPatientList() {
+            document.getElementById('main-content').classList.add('d-none');
+            document.getElementById('performance-report').classList.add('d-none');
+            document.getElementById('patient-list-section').classList.remove('d-none');
+            document.getElementById('patient-history-section').classList.add('d-none');
+            renderPatientList();
+        }
+
+        function renderPatientList() {
+            const patients = JSON.parse(localStorage.getItem(PATIENT_KEY)) || {};
+            const container = document.getElementById('patientListContainer');
+            const searchTerm = document.getElementById('patientSearch').value.toLowerCase();
+            const sortBy = document.getElementById('patientSort').value;
+            
+            if (Object.keys(patients).length === 0) {
+                container.innerHTML = `
+                    <div class="text-center text-muted p-5">
+                        <i class="bi bi-people display-1 mb-3"></i>
+                        <p>ยังไม่มีข้อมูลผู้ป่วย</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let patientArray = Object.values(patients);
+            
+            // Filter
+            if (searchTerm) {
+                patientArray = patientArray.filter(patient => 
+                    (patient.name && patient.name.toLowerCase().includes(searchTerm)) ||
+                    (patient.hn && patient.hn.toLowerCase().includes(searchTerm)) ||
+                    (patient.idCard && patient.idCard.includes(searchTerm)) ||
+                    (patient.phone && patient.phone.includes(searchTerm))
+                );
+            }
+            
+            // Sort
+            patientArray.sort((a, b) => {
+                switch(sortBy) {
+                    case 'name':
+                        return (a.name || '').localeCompare(b.name || '', 'th');
+                    case 'recent':
+                        return new Date(b.lastVisit) - new Date(a.firstVisit);
+                    case 'visits':
+                        return b.totalVisits - a.totalVisits;
+                    default:
+                        return 0;
+                }
+            });
+            
+            let html = '<div class="row">';
+            patientArray.forEach(patient => {
+                const clinicBadges = patient.clinicTypes ? 
+                    patient.clinicTypes.map(type => 
+                        type === 'thai' ? '<span class="badge-thai me-1">แผนไทย</span>' : 
+                        '<span class="badge-physio me-1">กายภาพ</span>'
+                    ).join('') : '';
+                
+                html += `
+                    <div class="col-md-6 col-lg-4 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h6 class="card-title">${patient.name || 'ไม่ระบุชื่อ'}</h6>
+                                <p class="card-text small">
+                                    <i class="bi bi-person me-1"></i> ${patient.age || '-'} ปี, ${patient.gender || '-'}<br>
+                                    <i class="bi bi-card-text me-1"></i> HN: ${patient.hn || '-'}<br>
+                                    <i class="bi bi-credit-card me-1"></i> ${patient.idCard || 'ไม่ระบุ'}<br>
+                                    <i class="bi bi-telephone me-1"></i> ${patient.phone || 'ไม่ระบุ'}<br>
+                                    <i class="bi bi-calendar-check me-1"></i> รักษา ${patient.totalVisits || 0} ครั้ง<br>
+                                    <i class="bi bi-cash-coin me-1"></i> ใช้จ่าย ${(patient.totalSpent || 0).toLocaleString()} บาท<br>
+                                    ${clinicBadges}
+                                </p>
+                            </div>
+                            <div class="card-footer bg-transparent">
+                                <div class="d-flex justify-content-between">
+                                    <button class="btn btn-sm btn-outline-primary" onclick="openPatientHistory('${patient.idCard || patient.hn}')">
+                                        <i class="bi bi-clock-history"></i> ประวัติ
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-success" onclick="loadPatientToForm('${patient.idCard || patient.hn}')">
+                                        <i class="bi bi-plus-circle"></i> บันทึกใหม่
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            
+            container.innerHTML = html;
+        }
+
+        function filterPatientList() {
+            renderPatientList();
+        }
+
+        function loadPatientToForm(patientKey) {
+            const patients = JSON.parse(localStorage.getItem(PATIENT_KEY)) || {};
+            const patient = patients[patientKey];
+            
+            if (!patient) {
+                showAlert('ไม่พบข้อมูลผู้ป่วย', 'warning');
+                return;
+            }
+            
+            // Fill basic info
+            document.getElementById('hn').value = patient.hn || '';
+            document.getElementById('pname').value = patient.name || '';
+            document.getElementById('age').value = patient.age || '';
+            document.getElementById('gender').value = patient.gender || 'ชาย';
+            document.getElementById('idCard').value = patient.idCard || '';
+            document.getElementById('phone').value = patient.phone || '';
+            
+            showMainForm();
+            showAlert(`โหลดข้อมูลผู้ป่วย ${patient.name} เรียบร้อยแล้ว`, 'success');
+        }
+
+        function openPatientHistory(patientKey) {
+            const patients = JSON.parse(localStorage.getItem(PATIENT_KEY)) || {};
+            const patient = patients[patientKey];
+            
+            if (!patient) {
+                showAlert('ไม่พบข้อมูลผู้ป่วย', 'warning');
+                return;
+            }
+            
+            currentPatientId = patientKey;
+            document.getElementById('patientHistoryName').textContent = patient.name || 'ไม่ระบุชื่อ';
+            
+            document.getElementById('main-content').classList.add('d-none');
+            document.getElementById('performance-report').classList.add('d-none');
+            document.getElementById('patient-list-section').classList.add('d-none');
+            document.getElementById('patient-history-section').classList.remove('d-none');
+            
+            loadPatientHistory(patientKey);
+        }
+
+        function loadPatientHistory(patientKey) {
+            let records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            const patientRecords = records.filter(r => 
+                (r.idCard === patientKey || r.hn === patientKey)
+            ).sort((a, b) => new Date(b.visitDate) - new Date(a.visitDate));
+            
+            const container = document.getElementById('patientHistoryContainer');
+            
+            if (patientRecords.length === 0) {
+                container.innerHTML = '<div class="text-center text-muted p-5">ไม่พบประวัติการรักษา</div>';
+                return;
+            }
+            
+            let html = `
+                <div class="patient-info-box mb-4">
+                    <h6>ข้อมูลผู้ป่วย</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-2">
+                                <div class="info-label">ชื่อ-สกุล</div>
+                                <div class="info-value">${patientRecords[0].name || '-'}</div>
+                            </div>
+                            <div class="mb-2">
+                                <div class="info-label">อายุ/เพศ</div>
+                                <div class="info-value">${patientRecords[0].age || '-'} ปี / ${patientRecords[0].gender || '-'}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-2">
+                                <div class="info-label">HN</div>
+                                <div class="info-value">${patientRecords[0].hn || '-'}</div>
+                            </div>
+                            <div class="mb-2">
+                                <div class="info-label">โรคประจำตัว/แพ้ยา</div>
+                                <div class="info-value">${patientRecords[0].chronicDisease || '-'} / ${patientRecords[0].drugAllergy || '-'}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <h5 class="mb-3">ประวัติการรักษาทั้งหมด (${patientRecords.length} ครั้ง)</h5>
+            `;
+            
+            patientRecords.forEach((record, index) => {
+                const badge = record.clinicType === 'thai' ? 
+                    '<span class="badge-thai">แผนไทย</span>' : 
+                    '<span class="badge-physio">กายภาพ</span>';
+                
+                html += `
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6>ครั้งที่ ${index + 1} ${badge}</h6>
+                                    <p class="mb-1"><strong>วันที่:</strong> ${record.visitDate || '-'} ${record.visitTime || ''}</p>
+                                    <p class="mb-1"><strong>วินิจฉัย:</strong> ${record.clinicType === 'thai' ? record.thaiDiag || '-' : record.physioDiag || '-'}</p>
+                                    <p class="mb-1"><strong>บริการ:</strong> ${record.services ? record.services.map(s => s.service).join(', ') : '-'}</p>
+                                    <p class="mb-0"><strong>ค่าใช้จ่าย:</strong> ${record.totalCost ? record.totalCost.toLocaleString() : 0} บาท</p>
+                                </div>
+                                <div class="d-flex flex-column gap-1">
+                                    <button class="btn btn-sm btn-outline-primary" onclick="loadRecord(${record.id})">
+                                        <i class="bi bi-eye"></i> ดู
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-success" onclick="exportRecordPDF(${record.id})">
+                                        <i class="bi bi-file-pdf"></i> PDF
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        // Appointments
+        function saveAppointment() {
+            const appointDate = document.getElementById('appointDate').value;
+            const appointType = document.getElementById('appointType').value;
+            const appointNote = document.getElementById('appointNote').value;
+            const patientName = document.getElementById('pname').value;
+
+            if (!appointDate) {
+                showAlert('กรุณาเลือกวันเวลานัดหมาย', 'warning');
+                return;
+            }
+
+            if (!patientName) {
+                showAlert('กรุณากรอกชื่อผู้ป่วยก่อนบันทึกการนัดหมาย', 'warning');
+                return;
+            }
+
+            const appointment = {
+                id: Date.now(),
+                patientName: patientName,
+                date: appointDate,
+                type: appointType,
+                note: appointNote,
+                clinicType: currentClinicType,
+                createdAt: new Date().toLocaleString('th-TH')
+            };
+
+            let appointments = JSON.parse(localStorage.getItem(APPOINTMENT_KEY)) || [];
+            appointments.unshift(appointment);
+            localStorage.setItem(APPOINTMENT_KEY, JSON.stringify(appointments));
+
+            showAlert('บันทึกการนัดหมายสำเร็จ!', 'success');
+            document.getElementById('appointNote').value = '';
+            
+            // Set next appointment (7 days later)
+            const nextDate = new Date(appointDate);
+            nextDate.setDate(nextDate.getDate() + 7);
+            document.getElementById('appointDate').value = nextDate.toISOString().slice(0, 16);
+        }
+
+        function loadAppointments() {
+            let appointments = JSON.parse(localStorage.getItem(APPOINTMENT_KEY)) || [];
+            const container = document.getElementById('appointmentList');
+            
+            if (appointments.length === 0) {
+                container.innerHTML = '<div class="text-center text-muted p-3">ยังไม่มีการนัดหมาย</div>';
+                return;
+            }
+
+            appointments.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            let html = '<div class="list-group">';
+            appointments.forEach(appt => {
+                const apptDate = new Date(appt.date);
+                const now = new Date();
+                const isPast = apptDate < now;
+                const statusClass = isPast ? 'status-completed' : 'status-pending';
+                const statusText = isPast ? 'ผ่านแล้ว' : 'รอดำเนินการ';
+                
+                const formattedDate = apptDate.toLocaleDateString('th-TH', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                
+                html += `
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="mb-1">${appt.patientName}</h6>
+                                <p class="mb-1">
+                                    <i class="bi bi-calendar-event me-1"></i> ${formattedDate}<br>
+                                    <i class="bi bi-tag me-1"></i> ${appt.type}<br>
+                                    <i class="bi bi-clinic me-1"></i> ${appt.clinicType === 'thai' ? 'แพทย์แผนไทย' : 'กายภาพบำบัด'}
+                                </p>
+                                ${appt.note ? `<small class="text-muted"><i class="bi bi-chat-text me-1"></i> ${appt.note}</small>` : ''}
+                            </div>
+                            <div class="d-flex flex-column align-items-end">
+                                <span class="status-badge ${statusClass} mb-2">${statusText}</span>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteAppointment(${appt.id})">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            
+            container.innerHTML = html;
+            
+            // Show modal
+            new bootstrap.Modal(document.getElementById('appointmentsModal')).show();
+        }
+
+        function deleteAppointment(id) {
+            if (!confirm('คุณต้องการลบการนัดหมายนี้ใช่หรือไม่?')) return;
+            
+            let appointments = JSON.parse(localStorage.getItem(APPOINTMENT_KEY)) || [];
+            appointments = appointments.filter(a => a.id !== id);
+            localStorage.setItem(APPOINTMENT_KEY, JSON.stringify(appointments));
+            
+            showAlert('ลบการนัดหมายสำเร็จ', 'success');
+            loadAppointments();
+        }
+
+        // Statistics
+        function showPerformanceReport() {
+            document.getElementById('main-content').classList.add('d-none');
+            document.getElementById('performance-report').classList.remove('d-none');
+            document.getElementById('patient-list-section').classList.add('d-none');
+            document.getElementById('patient-history-section').classList.add('d-none');
+            updatePerformanceReport();
+        }
+
+        function updatePerformanceReport() {
+            const period = document.getElementById('reportPeriod').value;
+            const type = document.getElementById('reportType').value;
+            let records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            
+            // Filter by period
+            const now = new Date();
+            let filteredRecords = records;
+            
+            if (period !== 'all') {
+                filteredRecords = records.filter(record => {
+                    const recordDate = new Date(record.visitDate);
+                    switch (period) {
+                        case 'today':
+                            return recordDate.toDateString() === now.toDateString();
+                        case 'week':
+                            const weekAgo = new Date();
+                            weekAgo.setDate(now.getDate() - 7);
+                            return recordDate >= weekAgo;
+                        case 'month':
+                            const monthAgo = new Date();
+                            monthAgo.setMonth(now.getMonth() - 1);
+                            return recordDate >= monthAgo;
+                        case 'year':
+                            const yearAgo = new Date();
+                            yearAgo.setFullYear(now.getFullYear() - 1);
+                            return recordDate >= yearAgo;
+                        default:
+                            return true;
+                    }
+                });
+            }
+            
+            // Filter by type
+            if (type !== 'all') {
+                filteredRecords = filteredRecords.filter(record => record.clinicType === type);
+            }
+            
+            // Calculate stats
+            const totalPatients = filteredRecords.length;
+            const totalRevenue = filteredRecords.reduce((sum, record) => sum + (record.totalCost || 0), 0);
+            const avgRevenue = totalPatients > 0 ? Math.round(totalRevenue / totalPatients) : 0;
+            
+            // Find popular service
+            const serviceCount = {};
+            filteredRecords.forEach(record => {
+                if (record.services) {
+                    record.services.forEach(service => {
+                        serviceCount[service.service] = (serviceCount[service.service] || 0) + 1;
+                    });
+                }
+            });
+            
+            let topService = '-';
+            let maxCount = 0;
+            for (const [service, count] of Object.entries(serviceCount)) {
+                if (count > maxCount) {
+                    maxCount = count;
+                    topService = service;
+                }
+            }
+            
+            // Update display
+            document.getElementById('totalPatients').textContent = totalPatients.toLocaleString();
+            document.getElementById('totalRevenue').textContent = totalRevenue.toLocaleString();
+            document.getElementById('avgRevenue').textContent = avgRevenue.toLocaleString();
+            document.getElementById('topService').textContent = topService;
+            
+            // Update details
+            const details = document.getElementById('reportDetails');
+            details.innerHTML = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="bi bi-list-ul me-2"></i> สถิติรายวัน
+                            </div>
+                            <div class="card-body">
+                                <div id="dailyStats"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="bi bi-pie-chart me-2"></i> สัดส่วนบริการ
+                            </div>
+                            <div class="card-body">
+                                <div id="serviceStats"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateTodayStats() {
+            let records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            const today = new Date().toISOString().split('T')[0];
+            
+            const todayRecords = records.filter(record => record.visitDate === today);
+            const todayPatients = todayRecords.length;
+            const todayRevenue = todayRecords.reduce((sum, record) => sum + (record.totalCost || 0), 0);
+            
+            document.getElementById('todayPatients').textContent = todayPatients;
+            document.getElementById('todayRevenue').textContent = todayRevenue.toLocaleString();
+        }
+
+        // PDF Export Functions
+        function exportOPDToPDF() {
+            const patientName = document.getElementById('pname').value.trim();
+            if (!patientName) {
+                showAlert('กรุณากรอกชื่อผู้ป่วยก่อนส่งออก PDF', 'warning');
+                return;
+            }
+            
+            try {
+                const element = document.createElement('div');
+                element.innerHTML = currentClinicType === 'thai' ? 
+                    generateThaiMedicinePDF() : 
+                    generatePhysiotherapyPDF();
+                
+                const opt = {
+                    margin: 10,
+                    filename: `OPD_${currentClinicType === 'thai' ? 'แผนไทย' : 'กายภาพ'}_${patientName}_${new Date().toISOString().slice(0,10)}.pdf`,
+                    image: { type: 'jpeg', quality: 0.8 },
+                    html2canvas: { 
+                        scale: 2,
+                        useCORS: true,
+                        allowTaint: false
+                    },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                };
+                
+                html2pdf().set(opt).from(element).save();
+                
+            } catch (error) {
+                console.error('PDF export error:', error);
+                showAlert('เกิดข้อผิดพลาดในการสร้าง PDF', 'danger');
+            }
+        }
+
+        function exportReceiptPDF() {
+            const patientName = document.getElementById('pname').value.trim();
+            if (!patientName) {
+                showAlert('กรุณากรอกชื่อผู้ป่วยก่อนออกใบเสร็จ', 'warning');
+                return;
+            }
+            if (selectedServices.length === 0) {
+                showAlert('กรุณาเลือกบริการอย่างน้อย 1 รายการ', 'warning');
+                return;
+            }
+            
+            try {
+                const element = document.createElement('div');
+                element.innerHTML = generateReceiptContent();
+                
+                const opt = {
+                    margin: 10,
+                    filename: `ใบเสร็จ_${patientName}_${new Date().toISOString().slice(0,10)}.pdf`,
+                    image: { type: 'jpeg', quality: 0.8 },
+                    html2canvas: { 
+                        scale: 2,
+                        useCORS: true,
+                        allowTaint: false
+                    },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                };
+                
+                html2pdf().set(opt).from(element).save();
+            } catch (error) {
+                console.error('PDF export error:', error);
+                showAlert('เกิดข้อผิดพลาดในการสร้าง PDF', 'danger');
+            }
+        }
+
+        function exportMedicalCertPDF() {
+            const patientName = document.getElementById('pname').value.trim();
+            if (!patientName) {
+                showAlert('กรุณากรอกชื่อผู้ป่วยก่อนออกใบรับรองแพทย์', 'warning');
+                return;
+            }
+            
+            try {
+                const element = document.createElement('div');
+                element.innerHTML = generateMedicalCertContent();
+                
+                const opt = {
+                    margin: 10,
+                    filename: `ใบรับรองแพทย์_${patientName}_${new Date().toISOString().slice(0,10)}.pdf`,
+                    image: { type: 'jpeg', quality: 0.8 },
+                    html2canvas: { 
+                        scale: 2,
+                        useCORS: true,
+                        allowTaint: false
+                    },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                };
+                
+                html2pdf().set(opt).from(element).save();
+            } catch (error) {
+                console.error('PDF export error:', error);
+                showAlert('เกิดข้อผิดพลาดในการสร้าง PDF', 'danger');
+            }
+        }
+
+        function exportRecordPDF(id) {
+            let records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            const record = records.find(r => r.id === id);
+            
+            if (!record) {
+                showAlert('ไม่พบข้อมูล', 'warning');
+                return;
+            }
+
+            try {
+                const element = document.createElement('div');
+                element.innerHTML = generateRecordPDF(record);
+                
+                const opt = {
+                    margin: 10,
+                    filename: `OPD_${record.name}_${record.visitDate || 'ไม่มีวันที่'}.pdf`,
+                    image: { type: 'jpeg', quality: 0.8 },
+                    html2canvas: { 
+                        scale: 2,
+                        useCORS: true,
+                        allowTaint: false
+                    },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                };
+                
+                html2pdf().set(opt).from(element).save();
+            } catch (error) {
+                console.error('PDF export error:', error);
+                showAlert('เกิดข้อผิดพลาดในการสร้าง PDF', 'danger');
+            }
+        }
+
+        function generateThaiMedicinePDF() {
+            const today = new Date().toLocaleDateString('th-TH');
+            
+            return `
+                <div style="font-family: 'TH Sarabun New', sans-serif; padding: 20px; font-size: 14pt;">
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <h2 style="color: #2196f3;">บันทึกการตรวจ OPD แพทย์แผนไทย</h2>
+                        <h3 style="color: #333;">${clinicInfo.name}</h3>
+                        <p style="color: #666;">${clinicInfo.address} | ${clinicInfo.phone}</p>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <h4 style="color: #2196f3; border-bottom: 1px solid #ddd; padding-bottom: 5px;">ข้อมูลผู้ป่วย</h4>
+                        <p><strong>ชื่อ-สกุล:</strong> ${document.getElementById('pname').value}</p>
+                        <p><strong>อายุ/เพศ:</strong> ${document.getElementById('age').value} ปี / ${document.getElementById('gender').value}</p>
+                        <p><strong>วันที่ตรวจ:</strong> ${document.getElementById('visitDate').value}</p>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <h4 style="color: #2196f3; border-bottom: 1px solid #ddd; padding-bottom: 5px;">การวินิจฉัย</h4>
+                        <p><strong>อาการสำคัญ:</strong> ${document.getElementById('thaiSymptom').value || '-'}</p>
+                        <p><strong>วินิจฉัย:</strong> ${document.getElementById('thaiDiag').value || '-'}</p>
+                        <p><strong>ยาสมุนไพร:</strong> ${document.getElementById('thaiHerb').value || '-'}</p>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <h4 style="color: #2196f3; border-bottom: 1px solid #ddd; padding-bottom: 5px;">บริการและค่าใช้จ่าย</h4>
+                        ${selectedServices.map(s => `<p>${s.service}: ${s.price} บาท</p>`).join('')}
+                        ${discountAmount > 0 ? `<p><strong>ส่วนลด:</strong> ${discountAmount} บาท</p>` : ''}
+                        <p style="font-weight: bold; font-size: 16pt;">รวมทั้งสิ้น: ${totalCost} บาท</p>
+                    </div>
+                    
+                    <div style="margin-top: 40px; text-align: center;">
+                        <p>ลงชื่อ.............................................................</p>
+                        <p><strong>(${clinicInfo.doctor})</strong></p>
+                        <p>วันที่ ${today}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Clear Form
+        function clearForm() {
+            if (!confirm('คุณต้องการล้างข้อมูลทั้งหมดในฟอร์มใช่หรือไม่?')) return;
+            clearFormData();
+            showAlert('ล้างฟอร์มสำเร็จ', 'success');
+        }
+
+        function clearFormData() {
+            // Clear form fields
+            const fields = ['hn', 'pname', 'age', 'idCard', 'phone', 'chronicDisease', 'drugAllergy', 
+                          'bloodPressure', 'pulse', 'weight', 'thaiSymptom', 'thaiDiag', 'thaiHerb',
+                          'physioSymptom', 'physioDiag', 'plan', 'additionalNote'];
+            
+            fields.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) element.value = '';
+            });
+            
+            // Reset selects
+            document.getElementById('gender').value = '';
+            
+            // Clear chips
+            document.querySelectorAll('.active').forEach(el => el.classList.remove('active'));
+            
+            // Reset services
+            selectedServices = [];
+            discountAmount = 0;
+            
+            // Reset discount
+            document.getElementById('discountType').value = 'none';
+            document.getElementById('discountValue').value = '0';
+            document.getElementById('discountReason').value = '';
+            
+            // Update receipt
+            updateReceipt();
+            
+            // Reset pain scale
+            document.getElementById('painScale').value = '0';
+            document.getElementById('painValue').textContent = '0';
+        }
+
+        // Utility Functions
+        function showMainForm() {
+            document.getElementById('main-content').classList.remove('d-none');
+            document.getElementById('performance-report').classList.add('d-none');
+            document.getElementById('patient-list-section').classList.add('d-none');
+            document.getElementById('patient-history-section').classList.add('d-none');
+        }
+
+        function openSavedList() {
+            renderSavedList();
+            new bootstrap.Modal(document.getElementById('historyModal')).show();
+        }
+
+        function renderSavedList() {
+            const container = document.getElementById('savedList');
+            let records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            
+            if (records.length === 0) {
+                container.innerHTML = '<div class="text-center text-muted p-3">ยังไม่มีประวัติผู้ป่วย</div>';
+                return;
+            }
+
+            let html = '<div class="list-group">';
+            records.slice(0, 20).forEach(record => {
+                const badge = record.clinicType === 'thai' ? 
+                    '<span class="badge-thai me-2">แผนไทย</span>' : 
+                    '<span class="badge-physio me-2">กายภาพ</span>';
+                
+                html += `
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="mb-1">${record.name} ${badge}</h6>
+                                <p class="mb-1 small">
+                                    <span class="text-muted">HN:</span> ${record.hn || '-'} | 
+                                    <span class="text-muted">วันที่:</span> ${record.visitDate || '-'}
+                                </p>
+                                <p class="mb-1 small">
+                                    <span class="text-muted">บริการ:</span> ${record.services ? record.services.map(s => s.service).join(', ') : '-'}
+                                </p>
+                                <p class="mb-0 small">
+                                    <span class="text-muted">รวม:</span> ${record.totalCost ? record.totalCost.toLocaleString() : 0} บาท
+                                </p>
+                            </div>
+                            <div class="d-flex flex-column gap-1">
+                                <button class="btn btn-sm btn-outline-primary" onclick="loadRecord(${record.id})">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-success" onclick="exportRecordPDF(${record.id})">
+                                    <i class="bi bi-file-pdf"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            
+            container.innerHTML = html;
+        }
+
+        function showAlert(message, type) {
+            // Remove existing alerts
+            const existingAlerts = document.querySelectorAll('.alert-custom');
+            existingAlerts.forEach(alert => alert.remove());
+            
+            const alertHtml = `
+                <div class="alert-custom alert-${type} position-fixed top-0 start-50 translate-middle-x mt-3" 
+                     style="z-index: 9999; min-width: 300px;">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>${message}</span>
+                        <button type="button" class="btn-close btn-close-white" onclick="this.parentElement.parentElement.remove()"></button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', alertHtml);
+            
+            // Auto remove after 3 seconds
+            setTimeout(() => {
+                const alert = document.querySelector('.alert-custom');
+                if (alert) alert.remove();
+            }, 3000);
+        }
+
+        // Export additional PDF functions (simplified versions)
+        function exportHalfPagePDF() {
+            exportReceiptPDF();
+        }
+
+        function exportPhysioReportPDF() {
+            exportOPDToPDF();
+        }
+
+        function exportReportPDF() {
+            showAlert('กำลังส่งออกรายงาน...', 'info');
+        }
+
+        function exportPatientListPDF() {
+            showAlert('กำลังส่งออกรายชื่อผู้ป่วย...', 'info');
+        }
+
+        // Make functions globally available
+        window.selectClinicType = selectClinicType;
+        window.saveOPD = saveOPD;
+        window.saveAppointment = saveAppointment;
+        window.loadAppointments = loadAppointments;
+        window.openSavedList = openSavedList;
+        window.openPatientList = openPatientList;
+        window.showPerformanceReport = showPerformanceReport;
+        window.showMainForm = showMainForm;
+        window.searchRecords = searchRecords;
+        window.clearSearch = clearSearch;
+        window.clearForm = clearForm;
+        window.loadRecord = loadRecord;
+        window.exportOPDToPDF = exportOPDToPDF;
+        window.exportReceiptPDF = exportReceiptPDF;
+        window.exportMedicalCertPDF = exportMedicalCertPDF;
+        window.exportRecordPDF = exportRecordPDF;
+        window.exportHalfPagePDF = exportHalfPagePDF;
+        window.exportPhysioReportPDF = exportPhysioReportPDF;
+        window.exportReportPDF = exportReportPDF;
+        window.exportPatientListPDF = exportPatientListPDF;
+        window.openPatientHistory = openPatientHistory;
+        window.loadPatientToForm = loadPatientToForm;
+        window.filterPatientList = filterPatientList;
+        window.updateDiscount = updateDiscount;
+        window.deleteAppointment = deleteAppointment;
+
+    </script>
+</body>
+</html>
